@@ -4,6 +4,7 @@
   "description": "KONE CareContract Frontend Sanity Test Suite - Playwright-based automation framework for ENV1 and ENV2",
   "type": "module",
   "scripts": {
+    "credentials:encrypt": "node scripts/encrypt-qa-credentials.mjs",
     "e2e": "playwright test",
     "e2e:auth:bootstrap": "set TARGET_ENV=env2&& set PW_INCLUDE_SETUP=true&& playwright test e2e/specs/env2/setup/auth.setup.spec.ts",
     "e2e:auth:bootstrap:env1": "set TARGET_ENV=env1&& set PW_INCLUDE_SETUP=true&& playwright test e2e/specs/env1/setup/auth.setup.spec.ts",

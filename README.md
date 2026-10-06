@@ -58,9 +58,18 @@ npm run kcc:e2e:e2e
 ```
 
 The `/run` Copilot prompt executes the ordered Salesforce-to-KCC integration
-workflow once. KCC credentials remain local in `kcc-sanity/.env` or
-`kcc-sanity/.env.test`; these files are excluded from Git. KCC results are
-written to the existing root Allure pipeline and can be generated with:
+workflow once. Shared QA credentials are committed only in encrypted form at
+`kcc-sanity/test-data/qa.credentials.json`. Set `ENCRYPTION_KEY` locally or as
+a GitHub Actions secret to unlock them. Plaintext overrides may remain in
+`kcc-sanity/.env` or `kcc-sanity/.env.test`; these files are excluded from Git.
+Rotate the encrypted vault after changing a local credential with:
+
+```bash
+npm run kcc:credentials:encrypt
+```
+
+KCC results are written to the existing root Allure pipeline and can be
+generated with:
 
 ```bash
 npm run kcc:e2e:report

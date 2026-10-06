@@ -20,6 +20,7 @@
     "generate:auth": "npx tsx utils/ai-agent/prepare-auth.ts",
     "generate:validate": "npx tsx utils/ai-agent/validate-test.ts",
     "generate:run": "npx tsx utils/ai-agent/run-and-heal.ts",
+    "kcc:credentials:encrypt": "npm --prefix kcc-sanity run credentials:encrypt",
     "kcc:install": "npm install --prefix kcc-sanity",
     "kcc:playwright:install": "npm --prefix kcc-sanity run playwright:install",
     "kcc:e2e": "npm --prefix kcc-sanity run e2e --",

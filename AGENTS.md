@@ -28,7 +28,10 @@ The `/run` prompt executes exactly one KCC integration run and must not retry th
 
 Follow documentation in `kcc-sanity/README.md`, `kcc-sanity/requirements.md`, and `kcc-sanity/design.md`. Keep selectors in KCC page objects and test data under `kcc-sanity/test-data/`.
 
-KCC credentials are loaded from `kcc-sanity/.env.test`, `kcc-sanity/.env`, or process environment variables. Never print credential values or add local credential/auth-state files to Git.
+KCC credentials are loaded from process environment variables, ignored local
+environment files, or the encrypted `kcc-sanity/test-data/qa.credentials.json`
+vault. The vault requires `ENCRYPTION_KEY`; never print or commit that key,
+plaintext credential values, local environment files, or auth-state files.
 
 ## Customizations
 
