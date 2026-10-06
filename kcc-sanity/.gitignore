@@ -1,0 +1,68 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# Environment variables (credentials)
+# .env is COMMITTED - contains test account credentials (non-sensitive, shared with team)
+# .env.test and other variants are ignored for local overrides
+.env.test
+.env.local
+.env.*.local
+.env.*.prod
+
+# Playwright reports and test results
+playwright-report/
+allure-results/
+allure-report/
+test-results/
+test-artifacts/
+blob-report/
+playwright/.cache/
+test-data/.runtime/
+
+# Screenshots and videos from test runs
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.webm
+**/*.mp4
+screenshots/
+videos/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*.iml
+.DS_Store
+Thumbs.db
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+dist/
+build/
+
+# Coverage reports
+coverage/
+.nyc_output/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

@@ -25,3 +25,12 @@ test-generation-config.json
 test-generation-input.json
 test-generation-input.example.json
 .mcp-auth.json
+
+# Integrated KCC sanity suite — local credentials and generated artifacts
+/kcc-sanity/.env
+/kcc-sanity/.env.test
+/kcc-sanity/test-results/
+/kcc-sanity/playwright-report/
+/kcc-sanity/allure-results/
+/kcc-sanity/allure-report/
+/kcc-sanity/test-data/.runtime/

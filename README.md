@@ -6,6 +6,7 @@ A Page Object Model (POM) based Playwright framework with Allure reporting, reus
 
 ## Table of Contents
 
+- [Integrated KCC Sanity Suite](#integrated-kcc-sanity-suite)
 - [Project Structure](#project-structure)
 - [Setup](#setup)
 - [Configuration](#configuration)
@@ -37,6 +38,39 @@ A Page Object Model (POM) based Playwright framework with Allure reporting, reus
 
 ---
 
+## Integrated KCC Sanity Suite
+
+The KCC CareContract suite is integrated as an independent package under
+`kcc-sanity/`. The existing TCoE tests, configuration, commands, agents, and
+reporting remain unchanged.
+
+```bash
+# Install the KCC package and Playwright browsers
+npm run kcc:install
+npm run kcc:playwright:install
+
+# Run the same KCC workflows exposed by the original framework
+npm run kcc:e2e
+npm run kcc:e2e:sanity
+npm run kcc:e2e:integration
+npm run kcc:e2e:formulas
+npm run kcc:e2e:e2e
+```
+
+The `/run` Copilot prompt executes the ordered Salesforce-to-KCC integration
+workflow once. KCC credentials remain local in `kcc-sanity/.env` or
+`kcc-sanity/.env.test`; these files are excluded from Git. KCC results are
+written to the existing root Allure pipeline and can be generated with:
+
+```bash
+npm run kcc:e2e:report
+```
+
+See [kcc-sanity/README.md](kcc-sanity/README.md) for the complete KCC workflow
+and environment documentation.
+
+---
+
 ## Project Structure
 
 ```
@@ -49,6 +83,7 @@ A Page Object Model (POM) based Playwright framework with Allure reporting, reus
 ├── fixtures/                     # Playwright fixtures
 │   └── test.fixture.ts
 ├── flows/                        # Reusable user journey flows
+├── kcc-sanity/                   # Integrated KCC suite (isolated package)
 ├── pages/                        # Page Object Model classes
 ├── reports/                      # Additional report exports
 ├── specs/                        # Spec assets / legacy specs
