@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "playwright-test": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./TCoE-playwright-mcp/cli.js"
+      ]
+    }
+  },
+  "inputs": []
+}

@@ -1,0 +1,27 @@
+
+# Playwright
+node_modules/
+TCoE-playwright-mcp/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+.playwright-mcp/
+generated/
+helpers/
+SELECTOR_UPDATE_NOTES.md
+
+# Allure
+allure-results/
+allure-report/
+.allure-history-backup/
+
+# Reports
+reports/
+
+# AI Agent — local credentials (never commit)
+test-generation-config.json
+test-generation-input.json
+test-generation-input.example.json
+.mcp-auth.json

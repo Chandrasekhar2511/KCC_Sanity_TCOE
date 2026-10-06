@@ -1,0 +1,17 @@
+{
+  "jira": {
+    "baseUrl": "https://kone.atlassian.net",
+    "email": "",
+    "apiToken": ""
+  },
+  "xray": {
+    "clientId": "",
+    "clientSecret": "",
+    "cloudApiBase": "https://xray.cloud.getxray.app/api/v2"
+  },
+  "defaults": {
+    "category": "smoke",
+    "seedFile": "tests/smoke/login.spec.ts",
+    "baseURL": "https://test.salesforce.com"
+  }
+}
