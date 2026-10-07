@@ -14,7 +14,7 @@ export class LocationPage {
   readonly confirmAnotherLoginButton: Locator;
 
   constructor(private readonly page: Page) {
-    this.addLocationButton = page.getByRole('button', { name: /^.+ Add location$/ });
+    this.addLocationButton = page.locator('#asset-add-equipment-button');
     this.descriptionInput = page.getByRole('textbox', { name: 'Location description*' });
     this.streetAddressInput = page.getByRole('textbox', { name: 'Location street address*' });
     this.cityInput = page.getByRole('textbox', { name: 'City*' });
@@ -28,7 +28,18 @@ export class LocationPage {
 
   async addLocation(input: Kcc2LocationInput): Promise<void> {
     await this.addLocationButton.waitFor({ state: 'visible', timeout: 30_000 });
-    await this.addLocationButton.click();
+    if (!(await this.descriptionInput.isVisible())) {
+      await this.addLocationButton.click();
+    }
+    const locationFormOpened = await this.descriptionInput
+      .waitFor({ state: 'visible', timeout: 5_000 })
+      .then(() => true)
+      .catch(() => false);
+
+    if (!locationFormOpened && !(await this.anotherLoginMessage.isVisible())) {
+      await this.addLocationButton.click();
+    }
+
     const nextState = await Promise.race([
       this.descriptionInput
         .waitFor({ state: 'visible', timeout: 30_000 })

@@ -4,7 +4,7 @@ import { Browser, Page, test as base } from '@playwright/test';
 import { getLoginTestData } from '../../test-data/env2/login.test-data';
 import { LoginPage } from '../pages/env2/loginPage';
 
-const kccAuthStatePath = path.join(process.cwd(), 'test-results', '.auth', 'env2.json');
+const kccAuthStatePath = path.join(process.cwd(), 'playwright', '.auth', 'env2.json');
 const kccUrl = 'https://pre-konecarecontract2.kone.com/';
 const maxAuthAgeMs = 3 * 60 * 60 * 1000;
 

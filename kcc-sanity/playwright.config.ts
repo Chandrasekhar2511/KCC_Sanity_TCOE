@@ -29,7 +29,7 @@ const baseURLs: Record<string, string> = {
 };
 const includeSetupSpecs = process.env.PW_INCLUDE_SETUP === 'true';
 const useStorageState = process.env.PW_USE_STORAGE_STATE === 'true';
-const authStateFilePath = path.join(__dirname, 'test-results', '.auth', `${targetEnv}.json`);
+const authStateFilePath = path.join(__dirname, 'playwright', '.auth', `${targetEnv}.json`);
 const effectiveStorageState = useStorageState && !includeSetupSpecs ? authStateFilePath : undefined;
 
 const selectedBaseURL = baseURLs[targetEnv] || baseURLs['env1'];
@@ -40,7 +40,6 @@ const retries = Number.isFinite(configuredRetries) && configuredRetries >= 0
 const runHeadless = process.env.PW_HEADLESS === 'true';
 const runCrossBrowser = process.env.PW_CROSS_BROWSER === 'true';
 const runEnv2Integration = process.env.PW_ENV2_INTEGRATION === 'true';
-const runEscalatorCodegen = process.env.PW_ESCALATOR_CODEGEN === 'true';
 const chromiumChannel = process.env.PW_CHROMIUM_CHANNEL?.trim() || 'msedge';
 const useBundledChromium = chromiumChannel.toLowerCase() === 'chromium';
 const configuredWorkers = Number(process.env.PW_WORKERS ?? 1);
@@ -71,22 +70,7 @@ const {
 const chromiumUse = useBundledChromium
   ? { ...chromiumDesktop, viewport: null }
   : { ...chromiumDesktop, viewport: null, channel: chromiumChannel };
-const projects = runEscalatorCodegen
-  ? [
-      {
-        name: 'salesforce-escalator-opportunity',
-        testMatch: '**/sanity/salesforce.spec.ts',
-        use: chromiumUse,
-      },
-      {
-        name: 'kcc-escalator',
-        testMatch: '**/sanity/kcc2.spec.ts',
-        grep: /Escalator/,
-        dependencies: ['salesforce-escalator-opportunity'],
-        use: chromiumUse,
-      },
-    ]
-  : runEnv2Integration
+const projects = runEnv2Integration
   ? [
       {
         name: 'salesforce-opportunity',

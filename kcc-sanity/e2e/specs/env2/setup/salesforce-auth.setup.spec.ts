@@ -7,7 +7,7 @@ import { getLoginTestData } from '../../../../test-data/env2/login.test-data';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(currentDir, '..', '..', '..', '..', '..');
-const salesforceAuthStatePath = path.join(repoRoot, 'test-results', '.auth', 'salesforce-sandbox.json');
+const salesforceAuthStatePath = path.join(repoRoot, 'playwright', '.auth', 'salesforce-sandbox.json');
 
 test.use({ headless: false });
 

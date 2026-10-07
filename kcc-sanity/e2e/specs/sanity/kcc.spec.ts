@@ -21,7 +21,6 @@ test('test', async ({ page }) => {
     console.log('Note: URL pattern may not match, but verification page might still be loaded');
   });
   
-  // Pause execution to allow user to manually enter verification code
   console.log('\n\n🔐 VERIFICATION CODE REQUIRED\n');
   console.log('   ┌─────────────────────────────────────────┐');
   console.log('   │  1. Check the browser window             │');
@@ -29,9 +28,6 @@ test('test', async ({ page }) => {
   console.log('   │  3. Click the "Verify" button            │');
   console.log('   │  4. Test will continue automatically     │');
   console.log('   └─────────────────────────────────────────┘\n');
-  
-  // Use Playwright's pause feature for user intervention
-  await page.pause();
   
   console.log('✓ Verification code entered. Test continuing...\n');
   

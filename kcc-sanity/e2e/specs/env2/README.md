@@ -45,7 +45,7 @@ opportunity handoff, and runs these stages in order:
 3. `sanity/salesforce.spec.ts` creates a second Salesforce opportunity.
 4. The Escalator scenario reuses the shared KCC preparation and completes its contract flow.
 
-The KCC stages automatically share `test-results/.auth/env2.json` and refresh
+The KCC stages automatically share `playwright/.auth/env2.json` and refresh
 it when it is missing, older than three hours, or rejected by KCC. Playwright
 stops the workflow immediately if any stage fails.
 

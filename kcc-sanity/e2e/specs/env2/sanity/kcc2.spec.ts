@@ -34,10 +34,6 @@ test.describe('KCC 2.0 Pre Sanity Suite', () => {
     await story('KCC 2.0 Salesforce opportunity to SAP contract');
     await tag('pre-sanity');
 
-    const recordAfterAddContact = process.env.PW_RECORD_AFTER_ADD_CONTACT === 'true';
-    const recordAfterOpenOffer = process.env.PW_RECORD_AFTER_OPEN_OFFER === 'true';
-    test.setTimeout(recordAfterAddContact || recordAfterOpenOffer ? 0 : 600_000);
-
     const { opportunityName, preparePage } = await openOpportunity(page);
     await addLocationAndReturnToPrepare(page, preparePage);
 
@@ -47,12 +43,7 @@ test.describe('KCC 2.0 Pre Sanity Suite', () => {
     await elevatorPage.backToPrepare();
     await addFirstContact(preparePage);
 
-    if (recordAfterAddContact) {
-      await page.pause();
-      return;
-    }
-
-    await completeOfferAndContractFlow(page, testInfo, opportunityName, recordAfterOpenOffer);
+    await completeOfferAndContractFlow(page, testInfo, opportunityName);
   });
 
   test('Pre sanity validations for Escalator - KCC 2.0', async ({ page }, testInfo) => {
@@ -62,16 +53,8 @@ test.describe('KCC 2.0 Pre Sanity Suite', () => {
     await story('KCC 2.0 Salesforce opportunity preparation');
     await tag('pre-sanity');
 
-    const recordAfterLocation = process.env.PW_RECORD_AFTER_LOCATION === 'true';
-    test.setTimeout(recordAfterLocation ? 0 : 600_000);
-
     const { opportunityName, preparePage } = await openOpportunity(page);
     await addLocationAndReturnToPrepare(page, preparePage);
-
-    if (recordAfterLocation) {
-      await page.pause();
-      return;
-    }
 
     await preparePage.openEscalatorPage();
     const escalatorPage = new EscalatorPage(page);
@@ -105,14 +88,16 @@ async function openOpportunity(
     throw new Error(`Opportunity name '${opportunityName}' does not contain a numeric identifier.`);
   }
 
-  const account = preparePage.accountByName(mandatoryOpportunityInput.accountName);
+  await preparePage.searchBox.clear();
+  await preparePage.searchBox.pressSequentially(opportunitySearchTerm);
+  await expect(preparePage.searchBox).toHaveValue(opportunitySearchTerm);
+
   await expect(async () => {
-    await preparePage.searchBox.fill(opportunitySearchTerm);
-    await expect(preparePage.searchBox).toHaveValue(opportunitySearchTerm);
-    await expect(account).toBeVisible();
+    await expect(
+      preparePage.accountByName(mandatoryOpportunityInput.accountName)
+    ).toBeVisible();
   }).toPass({ timeout: 120_000, intervals: [1_000, 2_000, 5_000] });
 
-  await account.click();
   await preparePage.openOpportunity(mandatoryOpportunityInput.accountName, opportunityName);
 
   return { opportunityName, preparePage };
@@ -134,6 +119,7 @@ async function addFirstContact(preparePage: PreparePage): Promise<void> {
   await preparePage.firstDropdownOption.click();
   await preparePage.saveButton.click();
   await expect(preparePage.selectedContactRadio).toBeChecked({ timeout: 30_000 });
+  await preparePage.backToPrepareAfterContact();
 }
 
 async function addLocationAndReturnToPrepare(
@@ -150,16 +136,10 @@ async function addLocationAndReturnToPrepare(
 async function completeOfferAndContractFlow(
   page: Page,
   testInfo: TestInfo,
-  opportunityName: string,
-  recordAfterOpenOffer = false
+  opportunityName: string
 ): Promise<void> {
   const offerPage = new OfferPage(page);
   await offerPage.openOffer();
-
-  if (recordAfterOpenOffer) {
-    await page.pause();
-    return;
-  }
 
   await offerPage.completeCommercialTerms(kcc2OfferInput);
   await offerPage.createOffer();

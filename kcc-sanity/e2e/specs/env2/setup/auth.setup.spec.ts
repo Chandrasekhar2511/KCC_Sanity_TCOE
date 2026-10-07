@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { LoginPage } from '../../../pages/env2/loginPage';
 import { getLoginTestData } from '../../../../test-data/env2/login.test-data';
 
-const authStatePath = path.join(process.cwd(), 'test-results', '.auth', 'env2.json');
+const authStatePath = path.join(process.cwd(), 'playwright', '.auth', 'env2.json');
 
 test.use({ headless: false });
 

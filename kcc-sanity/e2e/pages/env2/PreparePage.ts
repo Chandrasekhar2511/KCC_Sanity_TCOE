@@ -70,6 +70,14 @@ export class PreparePage {
     await this.escalatorSectionButton.click();
   }
 
+  async backToPrepareAfterContact(): Promise<void> {
+    await this.backToPrepareButton.waitFor({ state: 'visible', timeout: 30_000 });
+    await this.backToPrepareButton.click();
+    await this.page
+      .getByText('Grouping', { exact: true })
+      .waitFor({ state: 'visible', timeout: 30_000 });
+  }
+
   async syncContactChanges(): Promise<Response> {
     const [response] = await Promise.all([
       this.page.waitForResponse(
@@ -90,7 +98,21 @@ export class PreparePage {
   }
 
   accountByName(accountName: string): Locator {
-    return this.page.getByText(accountName, { exact: true });
+    const escapedAccountName = accountName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.page.locator('div').filter({
+      hasText: new RegExp(`^${escapedAccountName}$`),
+    });
+  }
+
+  accountSummaryByName(accountName: string): Locator {
+    const escapedAccountName = accountName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.page
+      .locator('[id^="accordion-summary-customer-accordion-"]:visible')
+      .filter({
+        hasText: new RegExp(
+          `${escapedAccountName}\\s*\\d+\\s+Opportunit(?:y|ies)\\s*\\d+\\s+Contract`
+        ),
+      });
   }
 
   opportunityByName(opportunityName: string): Locator {
@@ -106,11 +128,10 @@ export class PreparePage {
   }
 
   async openOpportunity(accountName: string, opportunityName: string): Promise<void> {
-    const account = this.accountByName(accountName);
     const opportunityCard = this.opportunityCardByName(opportunityName);
 
     if (!(await opportunityCard.isVisible())) {
-      await account.click();
+      await this.accountSummaryByName(accountName).click();
       await opportunityCard.waitFor({ state: 'visible', timeout: 30_000 });
     }
 
@@ -120,21 +141,45 @@ export class PreparePage {
       throw new Error(`Could not determine the Salesforce ID for opportunity '${opportunityName}'.`);
     }
 
-    const cardClickCompleted = await opportunityCard
-      .click({ timeout: 10_000 })
-      .then(() => true)
-      .catch(() => false);
-    const prepareOpened = cardClickCompleted
-      ? await this.addContactButton
-          .waitFor({ state: 'visible', timeout: 120_000 })
-          .then(() => true)
-          .catch(() => false)
-      : false;
+    const accountAccordion = opportunityCard.locator(
+      'xpath=ancestor::div[starts-with(@id, "desktop-children-customer-accordion-")]'
+    );
+    const accountAccordionId = await accountAccordion.getAttribute('id');
+    if (!accountAccordionId) {
+      throw new Error(`Could not determine the account accordion for '${accountName}'.`);
+    }
+
+    const recordedOpportunityCard = this.page.locator(
+      `#${accountAccordionId} #${opportunityCardId}`
+    );
+    const opportunityStatus = recordedOpportunityCard
+      .locator(`[id="status-badge-${salesforceId}-label"]:visible`)
+      .first();
+    const prepareUrl = new RegExp(`/${salesforceId}/prepare(?:[/?#]|$)`);
+    let prepareOpened = false;
+    for (let attempt = 1; attempt <= 3 && !prepareOpened; attempt += 1) {
+      if (!(await recordedOpportunityCard.isVisible())) {
+        await this.accountSummaryByName(accountName).click();
+        await recordedOpportunityCard.waitFor({ state: 'visible', timeout: 30_000 });
+      }
+
+      const navigation = this.page
+        .waitForURL(prepareUrl, { timeout: 15_000 })
+        .then(() => true)
+        .catch(() => false);
+      await recordedOpportunityCard.click({ timeout: 15_000 });
+      prepareOpened = await navigation;
+    }
 
     if (!prepareOpened) {
-      await this.page.goto(`/${salesforceId}/prepare`, { waitUntil: 'domcontentloaded' });
-      await this.addContactButton.waitFor({ state: 'visible', timeout: 120_000 });
+      const visibleStatus = await opportunityStatus.textContent().catch(() => null);
+      throw new Error(
+        `Opportunity '${opportunityName}' (${salesforceId}) did not navigate to Prepare ` +
+          `after three recorded card clicks. Visible status: ` +
+          `'${visibleStatus?.trim() || 'unavailable'}'.`
+      );
     }
+    await this.addContactButton.waitFor({ state: 'visible', timeout: 60_000 });
   }
 
   async prepareStatusFor(opportunityName: string): Promise<Locator> {

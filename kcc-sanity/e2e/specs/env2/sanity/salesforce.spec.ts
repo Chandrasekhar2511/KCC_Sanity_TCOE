@@ -23,7 +23,7 @@ import { saveCreatedOpportunityName } from '../../../utils/sf-shared-helpers';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(currentDir, '..', '..', '..', '..', '..');
-const salesforceAuthStatePath = path.join(repoRoot, 'test-results', '.auth', 'salesforce-sandbox.json');
+const salesforceAuthStatePath = path.join(repoRoot, 'playwright', '.auth', 'salesforce-sandbox.json');
 const SF_HOME_URL = process.env.SF_CRM_FULL_SANDBOX_HOME_URL ?? 'https://kone--full.sandbox.lightning.force.com/lightning/page/home';
 const SF_LOGIN_URL = process.env.SF_CRM_FULL_SANDBOX_LOGIN_URL ?? 'https://kone--full.sandbox.my.salesforce.com/';
 const MAX_AUTH_AGE_MS = 3 * 60 * 60 * 1000; // 3 hours

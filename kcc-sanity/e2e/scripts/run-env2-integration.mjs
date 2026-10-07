@@ -20,8 +20,12 @@ const runtimeOpportunityFile = path.join(
 );
 const allureResultsDirectory = path.resolve(repoRoot, '..', 'allure-results');
 const forwardedArguments = process.argv.slice(2);
+const reuseRuntimeOpportunity =
+  process.env.PW_REUSE_RUNTIME_OPPORTUNITY === 'true';
 
-await rm(runtimeOpportunityFile, { force: true });
+if (!reuseRuntimeOpportunity) {
+  await rm(runtimeOpportunityFile, { force: true });
+}
 await rm(allureResultsDirectory, { recursive: true, force: true });
 
 console.log('\n[Integration] Salesforce opportunity -> KCC validation');

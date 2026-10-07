@@ -18,6 +18,7 @@ allure-report/
 test-results/
 test-artifacts/
 blob-report/
+playwright/.auth/
 playwright/.cache/
 test-data/.runtime/
 

@@ -95,7 +95,7 @@ run clears previous Allure result artifacts so its report contains only that run
 ### Reuse Auth With Storage State (ENV2)
 
 The ENV2 integration workflow automatically saves and reuses KCC authentication
-from `test-results/.auth/env2.json`. It refreshes state that is missing, older
+from `playwright/.auth/env2.json`. It refreshes state that is missing, older
 than three hours, or rejected by KCC, so the Elevator and Escalator stages do
 not repeat login while the session remains valid.
 
@@ -112,7 +112,7 @@ $env:TARGET_ENV="env2"; $env:PW_USE_STORAGE_STATE="true"; npm run e2e:auth:reuse
 
 Saved state path:
 
-`test-results/.auth/env2.json`
+`playwright/.auth/env2.json`
 
 Standalone tests require Step 1 again when the session expires; integration
 runs refresh expired state automatically.

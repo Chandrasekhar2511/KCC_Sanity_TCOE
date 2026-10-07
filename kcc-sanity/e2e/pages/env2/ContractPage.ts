@@ -1,4 +1,4 @@
-import { Download, Locator, Page } from '@playwright/test';
+import { Download, Locator, Page, Response } from '@playwright/test';
 
 export interface ContractSubmissionResult {
   status: string;
@@ -38,11 +38,48 @@ export class ContractPage {
   }
 
   async createEquipment(): Promise<string> {
-    await this.createEquipmentsButton.click();
-    await this.equipmentCreatedMessage.waitFor({ state: 'visible', timeout: 120_000 });
-    const message = (await this.equipmentCreatedMessage.innerText()).trim();
-    await this.closeButton.click();
-    return message;
+    const backendResponses: string[] = [];
+    const captureBackendResponse = (response: Response): void => {
+      const responseUrl = new URL(response.url());
+      if (
+        responseUrl.pathname.startsWith('/api/backend/') &&
+        backendResponses.length < 20
+      ) {
+        backendResponses.push(
+          `${response.request().method()} ${responseUrl.pathname} ` +
+            `${response.status()} ${response.statusText()}`
+        );
+      }
+    };
+    this.page.on('response', captureBackendResponse);
+
+    try {
+      await this.createEquipmentsButton.click();
+      await this.equipmentCreatedMessage.waitFor({ state: 'visible', timeout: 120_000 });
+      const message = (await this.equipmentCreatedMessage.innerText()).trim();
+      await this.closeButton.click();
+      return message;
+    } catch (error) {
+      const applicationFeedback = await this.page
+        .locator('[role="alert"]:visible, [role="dialog"]:visible, [class*="toast"]:visible')
+        .allInnerTexts()
+        .catch(() => []);
+      const originalMessage = error instanceof Error ? error.message : String(error);
+      const feedback = applicationFeedback.map((message) => message.trim()).filter(Boolean);
+
+      throw new Error([
+        'Equipment creation did not reach the expected success state.',
+        feedback.length > 0
+          ? `Application feedback: ${feedback.join(' | ')}`
+          : 'Application feedback: none visible',
+        backendResponses.length > 0
+          ? `Backend responses: ${backendResponses.join(' | ')}`
+          : 'Backend responses: none captured',
+        `Original error: ${originalMessage}`,
+      ].join('\n'));
+    } finally {
+      this.page.off('response', captureBackendResponse);
+    }
   }
 
   async openEnabler(): Promise<Page> {
