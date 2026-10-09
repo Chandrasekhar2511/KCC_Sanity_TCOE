@@ -7,6 +7,7 @@ export class OfferPage {
   readonly expandAllButton: Locator;
   readonly commercialTermsSection: Locator;
   readonly regionCombobox: Locator;
+  readonly kondaCombobox: Locator;
   readonly contractStartDateInput: Locator;
   readonly nextMonthButton: Locator;
   readonly paymentTermsCombobox: Locator;
@@ -26,6 +27,7 @@ export class OfferPage {
     this.regionCombobox = page
       .locator('[id="VKBUR:VKGRP"]')
       .getByRole('textbox', { name: 'Select option' });
+    this.kondaCombobox = page.locator('div#KONDA');
     this.contractStartDateInput = page.getByRole('textbox', { name: 'Select date' });
     this.nextMonthButton = page.getByRole('button', { name: 'Next month' });
     this.paymentTermsCombobox = page.locator('#ZTERM');
@@ -65,6 +67,9 @@ export class OfferPage {
     await this.commercialTermsSection.click();
 
     await this.regionCombobox.click();
+    await this.selectFirstVisibleOption();
+
+    await this.kondaCombobox.click();
     await this.selectFirstVisibleOption();
 
     await this.selectContractStartDate(input.contractStartMonthsFromNow);
