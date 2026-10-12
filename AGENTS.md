@@ -18,8 +18,6 @@ Use the existing root commands for TCoE workflows. Use these wrappers for KCC wo
 - `npm run kcc:e2e`
 - `npm run kcc:e2e:sanity`
 - `npm run kcc:e2e:integration`
-- `npm run kcc:e2e:formulas`
-- `npm run kcc:e2e:e2e`
 - `npm run kcc:e2e:report`
 
 The `/run` prompt executes exactly one KCC integration run and must not retry the complete workflow automatically because a run creates Salesforce data.

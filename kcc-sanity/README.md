@@ -74,7 +74,7 @@ npm run e2e
 # Run targeting ENV1 non-interactively, skipping auth (session already exists)
 TARGET_ENV=env1 SKIP_AUTH=true npm run e2e
 
-# Run only sanity tests
+# Run the ordered pre-sanity workflow
 npm run e2e:sanity
 
 # Create an opportunity in Salesforce, then login to KCC and validate it
@@ -84,13 +84,17 @@ npm run e2e:integration
 npm run e2e -- --project=chromium
 
 # Run a specific test file
-npm run e2e -- e2e/specs/sanity/smoke.spec.ts
+npm run e2e -- e2e/specs/env2/sanity/login.spec.ts
 ```
 
 From GitHub Copilot Chat, enter `/run` to trigger the same ordered integration
 workflow. The workspace prompt checks that credentials are configured, runs the
 suite once, and reports the Salesforce and KCC stage results. Each integration
 run clears previous Allure result artifacts so its report contains only that run.
+After every completed `e2e:sanity` or `e2e:integration` run, whether passed or
+failed, the stakeholder report is generated and opened automatically. Set
+`PW_SKIP_REPORT=true` when a run must finish without opening the report. A
+failed run still returns a nonzero exit code after the report opens.
 
 ### Reuse Auth With Storage State (ENV2)
 
@@ -120,7 +124,7 @@ runs refresh expired state automatically.
 ### 5. View Test Report
 
 ```bash
-# Generate and open the stakeholder report
+# Regenerate and reopen the latest stakeholder report
 npm run e2e:report
 
 # Open the Playwright technical debugging report
@@ -145,31 +149,18 @@ npm run e2e:report
 
 ```
 e2e/
-├── specs/                    # Test files organized by category
-│   ├── sanity/              # Quick health checks (~2 min)
-│   ├── integration/         # System-to-system tests (~3 min)
-│   ├── formulas/            # Business logic tests (~4 min)
-│   └── e2e/                 # Complete workflows (~5 min)
-│
-├── pages/                   # Page Object Models (reusable abstractions)
-│   ├── base.page.ts         # Base class with common methods
-│   └── [feature].page.ts    # Feature-specific page objects
-│
-├── fixtures/                # Setup/teardown logic
-│   ├── auth.fixture.ts      # Authentication setup
-│   ├── test-data.fixture.ts # Test data initialization
-│   └── api-mocking.fixture.ts # Mock API responses
-│
-├── utils/                   # Utility functions
-│   ├── test-data.ts         # Test data constants
-│   ├── calculation-helpers.ts # Formula calculations
-│   ├── assertion-helpers.ts # Custom assertions
-│   ├── api-helpers.ts       # API utilities
-│   └── environment.ts       # Environment configuration
-│
-└── config/                  # Configuration
-    ├── credentials.ts       # Credential management
-    └── test-scenarios.ts    # Test scenario definitions
+├── specs/
+│   ├── env1/setup/          # ENV1 authentication bootstrap
+│   └── env2/
+│       ├── setup/           # KCC and Salesforce auth bootstrap
+│       └── sanity/          # Active pre-sanity scenarios
+├── pages/                   # Shared and environment-specific page objects
+├── fixtures/
+│   └── kcc-auth.fixture.ts  # ENV2 authenticated-page fixture
+├── utils/                   # TOTP and Salesforce handoff helpers
+├── scripts/
+│   └── run-env2-integration.mjs
+└── config/                  # Environment and credential loading
 ```
 
 ---
@@ -186,10 +177,10 @@ npm run e2e:sanity
 ```
 
 **What it tests**:
-- Homepage loads without errors
-- Navigation menus are visible
-- No JavaScript console errors
-- Basic page rendering
+- Creates the required Salesforce opportunities in sequence
+- Validates Elevator and Escalator pre-sanity flows in KCC
+- Reuses valid KCC authentication state between ordered stages
+- Stops dependent stages after a failure
 
 ### Integration Tests (External System Validation)
 **Run time**: < 3 minutes  
@@ -210,59 +201,14 @@ The stages are ordered Playwright projects. If Salesforce creation or the
 runtime data handoff fails, the KCC stage does not run. Add future ordered
 stages as dependent projects in `playwright.config.ts`.
 
-### Formula Tests (Business Logic Validation)
-**Run time**: < 4 minutes  
-**Purpose**: Validate pricing, discounts, and tax calculations  
-**Use when**: You need to verify business rule calculations
-
-```bash
-npm run e2e:formulas
-```
-
-**What it tests**:
-- Base price calculations
-- Volume discount application (15% for 50+ units)
-- Tax calculations (15% tax rate)
-- Rounding precision (±$0.01 tolerance)
-
-### E2E Tests (Complete Workflows)
-**Run time**: < 5 minutes  
-**Purpose**: Validate complete user workflows  
-**Use when**: You need to verify end-to-end business processes
-
-```bash
-npm run e2e:e2e
-```
-
-**What it tests**:
-- Order creation → Contract generation (with data pre-fill)
-- User registration → Profile completion
-- Data persistence across systems
-
----
-
 ## Common Tasks
 
 ### Writing Your First Test
 
-1. **Choose the template** (see TEMPLATE_TEST.ts)
-2. **Select a page object** or create a new one
-3. **Write the test** using page object methods:
-
-```typescript
-import { test, expect } from '@playwright/test';
-import { HomePage } from '../../pages/home.page';
-
-test.describe('Sanity: Homepage @sanity', () => {
-  test('should load homepage without errors', async ({ page }) => {
-    const homePage = new HomePage(page);
-    await homePage.goto();
-    
-    const isLoaded = await homePage.isLoaded();
-    expect(isLoaded).toBe(true);
-  });
-});
-```
+1. Add the scenario under `e2e/specs/env2/sanity/`.
+2. Reuse or extend an ENV2 page object under `e2e/pages/env2/`.
+3. Keep selectors in page objects and assertions in the spec.
+4. Add ordered dependencies in `playwright.config.ts` when a stage consumes data from another stage.
 
 ### Modifying an Existing Test
 
@@ -345,8 +291,6 @@ npm run e2e
 # Specific category
 npm run e2e:sanity
 npm run e2e:integration
-npm run e2e:formulas
-npm run e2e:e2e
 
 # Single browser
 npm run e2e -- --project=chromium

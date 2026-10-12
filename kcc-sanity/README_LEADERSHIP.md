@@ -71,15 +71,14 @@ This aligns with the triage workflow defined in [debug-playwright skill](.github
 
 This framework treats API quality as first-class.
 
-- API utilities support mocking, explicit response waits, and response validation.
-- Integration checks are aligned to backend, SAP, and CRM flow reliability.
-- Salesforce opportunity helper capability supports exact-record traceability patterns for shared backend scenarios.
+- The active Salesforce API scenario validates field mapping, authentication, and response outcomes.
+- The ordered integration workflow validates the Salesforce-to-KCC data handoff.
+- Shared opportunity persistence supports exact-record traceability across dependent stages.
 - Net effect: catches cross-system defects that UI-only suites miss.
 
 References:
-- [design.md](design.md)
-- [e2e/utils/api-helpers.ts](e2e/utils/api-helpers.ts)
-- [e2e/utils/salesforce-opportunity-helpers.ts](e2e/utils/salesforce-opportunity-helpers.ts)
+- [e2e/specs/env2/sanity/opportunity-api-create.spec.ts](e2e/specs/env2/sanity/opportunity-api-create.spec.ts)
+- [e2e/utils/sf-shared-helpers.ts](e2e/utils/sf-shared-helpers.ts)
 
 ---
 

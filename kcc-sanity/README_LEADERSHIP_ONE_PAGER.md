@@ -30,9 +30,9 @@ This is an autonomous quality framework, not a script collection. It combines Pl
 - This creates a progressive maturity path: operator-assisted healing now, policy-driven autonomous healing next.
 
 ## API + Integration Strength
-- API helpers support response waiting, status validation, and controlled mocking.
-- Integration architecture is first-class in design, not an afterthought.
-- Salesforce opportunity helpers support exact-record traceability for shared backend flows.
+- The Salesforce API scenario validates field mapping, authentication, and response outcomes.
+- The ordered integration workflow validates the Salesforce-to-KCC data handoff.
+- Shared opportunity persistence supports exact-record traceability across dependent stages.
 - Result: defects in system handoffs are detected before customer impact.
 
 ## Leadership Outcomes

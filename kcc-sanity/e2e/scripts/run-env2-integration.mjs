@@ -22,17 +22,30 @@ const allureResultsDirectory = path.resolve(repoRoot, '..', 'allure-results');
 const forwardedArguments = process.argv.slice(2);
 const reuseRuntimeOpportunity =
   process.env.PW_REUSE_RUNTIME_OPPORTUNITY === 'true';
+const isDiscoveryOnly = forwardedArguments.some((argument) =>
+    ['--list', '--help', '--version'].includes(argument)
+  );
+const skipReport = process.env.PW_SKIP_REPORT === 'true' || isDiscoveryOnly;
+const hasExplicitReporter = forwardedArguments.some(
+  (argument) => argument === '--reporter' || argument.startsWith('--reporter=')
+);
+const playwrightArguments =
+  isDiscoveryOnly && !hasExplicitReporter
+    ? [...forwardedArguments, '--reporter=list']
+    : forwardedArguments;
 
-if (!reuseRuntimeOpportunity) {
-  await rm(runtimeOpportunityFile, { force: true });
+if (!isDiscoveryOnly) {
+  if (!reuseRuntimeOpportunity) {
+    await rm(runtimeOpportunityFile, { force: true });
+  }
+  await rm(allureResultsDirectory, { recursive: true, force: true });
 }
-await rm(allureResultsDirectory, { recursive: true, force: true });
 
 console.log('\n[Integration] Salesforce opportunity -> KCC validation');
 
 const result = spawnSync(
   process.execPath,
-  [playwrightCli, 'test', ...forwardedArguments],
+  [playwrightCli, 'test', ...playwrightArguments],
   {
     cwd: repoRoot,
     env: {
@@ -49,9 +62,40 @@ if (result.error) {
   throw result.error;
 }
 
-if (result.status !== 0) {
+const testsPassed = result.status === 0;
+const testExitCode = result.status ?? 1;
+
+if (testsPassed) {
+  console.log('\nIntegration workflow completed successfully.');
+} else {
   console.error('\nIntegration workflow stopped after a failed stage.');
-  process.exit(result.status ?? 1);
 }
 
-console.log('\nIntegration workflow completed successfully.');
+let reportExitCode = 0;
+
+if (!skipReport) {
+  console.log('\n[Report] Generating and opening the Allure report...');
+
+  const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const reportResult = spawnSync(npmCommand, ['run', 'e2e:report'], {
+    cwd: repoRoot,
+    env: process.env,
+    stdio: 'inherit',
+  });
+
+  if (reportResult.error) {
+    console.error(`\nThe Allure report could not be opened: ${reportResult.error.message}`);
+    reportExitCode = 1;
+  } else if (reportResult.status !== 0) {
+    console.error('\nThe Allure report could not be opened.');
+    reportExitCode = reportResult.status ?? 1;
+  }
+}
+
+if (!testsPassed) {
+  process.exit(testExitCode);
+}
+
+if (reportExitCode !== 0) {
+  process.exit(reportExitCode);
+}

@@ -53,8 +53,6 @@ npm run kcc:playwright:install
 npm run kcc:e2e
 npm run kcc:e2e:sanity
 npm run kcc:e2e:integration
-npm run kcc:e2e:formulas
-npm run kcc:e2e:e2e
 ```
 
 The `/run` Copilot prompt executes the ordered Salesforce-to-KCC integration

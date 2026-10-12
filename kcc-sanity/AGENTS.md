@@ -24,8 +24,6 @@ Use npm scripts from [README.md](README.md):
 - `npm run e2e`
 - `npm run e2e:sanity`
 - `npm run e2e:integration`
-- `npm run e2e:formulas`
-- `npm run e2e:e2e`
 - `npm run e2e:report`
 
 If scripts are missing in package metadata, align changes with documented command names instead of inventing alternatives.
@@ -39,7 +37,7 @@ If scripts are missing in package metadata, align changes with documented comman
 - Keep failure diagnostics enabled (screenshots/videos/reports) as described in docs.
 
 ## Scope Guardrails
-- Follow the minimal viable scope in docs (sanity + integration + formula + limited e2e flows).
+- Follow the release scope in docs (ordered pre-sanity and integration flows).
 - Do not duplicate long requirement text into code comments or new docs.
 - Link to existing docs when context is needed instead of copying content.
 
