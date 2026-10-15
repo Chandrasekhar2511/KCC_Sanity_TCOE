@@ -167,7 +167,7 @@ export class PreparePage {
         .waitForURL(prepareUrl, { timeout: 15_000 })
         .then(() => true)
         .catch(() => false);
-      await recordedOpportunityCard.click({ timeout: 15_000 });
+      await recordedOpportunityCard.click({ timeout: 15_000 }).catch(() => undefined);
       prepareOpened = await navigation;
     }
 

@@ -76,12 +76,19 @@ let reportExitCode = 0;
 if (!skipReport) {
   console.log('\n[Report] Generating and opening the Allure report...');
 
-  const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const reportResult = spawnSync(npmCommand, ['run', 'e2e:report'], {
-    cwd: repoRoot,
-    env: process.env,
-    stdio: 'inherit',
-  });
+  const npmCli = process.env.npm_execpath;
+  const reportResult = npmCli
+    ? spawnSync(process.execPath, [npmCli, 'run', 'e2e:report'], {
+        cwd: repoRoot,
+        env: process.env,
+        stdio: 'inherit',
+      })
+    : spawnSync('npm', ['run', 'e2e:report'], {
+        cwd: repoRoot,
+        env: process.env,
+        stdio: 'inherit',
+        shell: process.platform === 'win32',
+      });
 
   if (reportResult.error) {
     console.error(`\nThe Allure report could not be opened: ${reportResult.error.message}`);

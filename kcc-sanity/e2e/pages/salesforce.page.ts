@@ -123,9 +123,11 @@ export class SalesforcePage extends BasePage {
    */
   async selectAccountByName(accountName: string, displayName: string): Promise<void> {
     const accountField = this.page.getByRole('combobox', { name: 'Account Name' });
+    const escapedDisplayName = displayName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const matchingAccount = this.page
-      .getByRole('option', { name: displayName })
-      .locator('lightning-base-combobox-formatted-text');
+      .locator('lightning-base-combobox-formatted-text:visible')
+      .filter({ hasText: new RegExp(`^${escapedDisplayName}$`) })
+      .first();
 
     await accountField.click();
 
