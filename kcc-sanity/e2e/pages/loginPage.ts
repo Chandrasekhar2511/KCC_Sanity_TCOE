@@ -104,8 +104,9 @@ export class LoginPage extends BasePage {
     await expect(passwordField).toHaveValue(Password, { timeout: 5000 });
   }
 
-  async enterAuthenticationCode(authCode: string): Promise<void> {
+  async enterGeneratedAuthenticationCode(authSecret: string): Promise<void> {
     await this.switchToPageWithVisibleSelector(this.selectors.authCodeTb, 60000);
+    const authCode = generateTOTP(authSecret);
     await super.fill(this.selectors.authCodeTb, authCode);
   }
 
@@ -115,8 +116,7 @@ export class LoginPage extends BasePage {
     await this.enterPassword(password);
     await this.clickLoginBtn();
 
-    const otp = generateTOTP(authSecret);
-    await this.enterAuthenticationCode(otp);
+    await this.enterGeneratedAuthenticationCode(authSecret);
     await this.clickVerifyBtn();
   }
   
